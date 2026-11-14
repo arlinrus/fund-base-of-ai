@@ -11,7 +11,7 @@ class SoftMax:
         self.last_input_shape = input.shape
         self.last_input = input.flatten()
 
-        totals = self.last_input @ self.weights + self.biases # 10 логитов (z)
+        totals = self.last_input @ self.weights + self.biases # для каждого класса вычисляется взвешенная сумма и получим наши 10 цифер)
         shifted = totals - np.max(totals) 
         self.last_log_probs = (shifted - np.log(np.sum(np.exp(shifted)))) 
         self.last_output = np.exp(self.last_log_probs) #вероятности в сумме 1(возвращает вероятности)

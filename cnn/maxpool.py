@@ -18,6 +18,12 @@ class MaxPoll:
         x = image[:h_2 * 2, :w_2 * 2]
         return x.reshape(h_2, 2, w_2, 2, f).transpose(0, 2, 4, 1, 3).reshape(h_2, w_2, f, 4)
 
+    def forward(self, input):
+        self.last_input = input
+        blocks = self.to_blocks(input)
+        self.last_argmax = np.argmax(blocks, axis=3)
+        return np.max(blocks, axis=3)     
+
     def backprob(self, dl_dout):
         h, w, f = self.last_input.shape # 28 x 28 x 6
         h_2, w_2  = h //2 , w // 2
@@ -29,9 +35,3 @@ class MaxPoll:
         dl_dinput = np.zeros(self.last_input.shape)
         dl_dinput[:h_2 * 2, :w_2 * 2] = (grad_blocks.reshape(h_2, w_2, f, 2, 2).transpose(0, 3, 1, 4, 2).reshape(h_2 * 2, w_2 * 2, f))
         return dl_dinput
-    
-    def forward(self, input):
-        self.last_input = input
-        blocks = self.to_blocks(input)
-        self.last_argmax = np.argmax(blocks, axis=3)
-        return np.max(blocks, axis=3)     

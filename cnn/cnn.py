@@ -43,12 +43,11 @@ def forward(image, label):
 
   # Calculate cross-entropy loss and accuracy. np.log() is the natural log.
 #   loss = -np.log(out[label])
-  loss = -softmax.last_log_probs[label]
+  loss = -softmax.last_log_probs[label] # отрицательный лог вер. для правильного класса
 
   acc = 1 if np.argmax(out) == label else 0
 
   return out, loss, acc
-
 
 def train(im, label, lr=0.005):
     out, loss, acc = forward(im, label)
@@ -139,34 +138,34 @@ print('Test Accuracy:', m['accuracy'])
 
 analysis.plot_loss(train_loss_history, target_loss)
 
-# # матрица неточностей
-# print('\nМатрица неточностей (строки — истинный класс, столбцы — предсказанный):')
-# print(cm)
-# print(f"\nAccuracy        = {m['accuracy']:.4f}")
-# print(f"Precision macro = {m['precision_macro']:.4f}")
-# print(f"Recall macro    = {m['recall_macro']:.4f}")
-# print(f"F1 macro        = {m['f1_macro']:.4f}")
-# print('\nкласс  precision  recall  F1')
-# for c in range(10):
-#   print(f"  {c}     {m['precision'][c]:.4f}    {m['recall'][c]:.4f}  {m['f1'][c]:.4f}")
-# curves = metrics.roc_one_vs_rest(test_labels, test_probs)
-# aucs = np.array([curves[c][2] for c in range(10)])
-# print('\nAUC по классам:', np.round(aucs, 5))
-# auc_macro = roc_auc_score(test_labels, test_probs, multi_class='ovr', average='macro')
-# print(f'AUC macro = {auc_macro:.5f}')
+# матрица неточностей
+print('\nМатрица неточностей (строки — истинный класс, столбцы — предсказанный):')
+print(cm)
+print(f"\nAccuracy        = {m['accuracy']:.4f}")
+print(f"Precision macro = {m['precision_macro']:.4f}")
+print(f"Recall macro    = {m['recall_macro']:.4f}")
+print(f"F1 macro        = {m['f1_macro']:.4f}")
+print('\nкласс  precision  recall  F1')
+for c in range(10):
+  print(f"  {c}     {m['precision'][c]:.4f}    {m['recall'][c]:.4f}  {m['f1'][c]:.4f}")
+curves = metrics.roc_one_vs_rest(test_labels, test_probs)
+aucs = np.array([curves[c][2] for c in range(10)])
+print('\nAUC по классам:', np.round(aucs, 5))
+auc_macro = roc_auc_score(test_labels, test_probs, multi_class='ovr', average='macro')
+print(f'AUC macro = {auc_macro:.5f}')
 
-# analysis.plot_confusion(cm)
-# analysis.plot_roc(curves)
+analysis.plot_confusion(cm)
+analysis.plot_roc(curves)
 
-# # анализ ошибок
-# print('\nЧаще всего путаются (истинный -> предсказанный: сколько раз):')
-# for i, j, n in analysis.top_confusions(cm):
-#   print(f'  {i} -> {j}: {n}')
-# analysis.plot_tsne(
-#     analysis.tsne_2d(test_features),
-#     test_labels[:tsne_n],
-#     "t-SNE признаков скрытого слоя (после обучения), × — ошибки",
-#     "tsne_features.png",
-#     errors=(test_pred[:tsne_n] != test_labels[:tsne_n]),
-# )
-# analysis.plot_errors(test_images, test_labels, test_pred, test_probs)
+# анализ ошибок
+print('\nЧаще всего путаются (истинный -> предсказанный: сколько раз):')
+for i, j, n in analysis.top_confusions(cm):
+  print(f'  {i} -> {j}: {n}')
+analysis.plot_tsne(
+    analysis.tsne_2d(test_features),
+    test_labels[:tsne_n],
+    "t-SNE признаков скрытого слоя (после обучения), × — ошибки",
+    "tsne_features.png",
+    errors=(test_pred[:tsne_n] != test_labels[:tsne_n]),
+)
+analysis.plot_errors(test_images, test_labels, test_pred, test_probs)
