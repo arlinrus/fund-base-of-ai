@@ -33,9 +33,6 @@ class Adam:
             # 2 m
             self.v[i] = (self.beta2 * self.v[i] + (1 - self.beta2) * grad**2)
 
-            # Коррекция смещения
             m_hat = self.m[i] / (1 - self.beta1**self.t)
             v_hat = self.v[i] / (1 - self.beta2**self.t)
-
-            # Обновление параметра
             param -= self.lr * m_hat / (np.sqrt(v_hat) + self.eps)
