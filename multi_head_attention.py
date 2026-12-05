@@ -43,8 +43,8 @@ class MultiHeadSelfAttention:
         
         scores = (self.Q @ self.K.swapaxes(-1,-2)/ np.sqrt(self.dk))
         if mask is not None:
-            mask = mask[:, None, :]
-        self.A = self.softmax(scores, max)
+            mask = mask[:, None, None, :]
+        self.A = self.softmax(scores, mask)
         heads = self.A @ self.V
         self.H = self.combine_heads(heads)
         Y = Y = self.H @ self.W_O + self.b_O
@@ -88,29 +88,3 @@ class MultiHeadSelfAttention:
         return dX
 
 
-mha = MultiHeadSelfAttention(
-    dmodel=128,
-    n_heads=4
-)
-
-X = np.random.randn(32, 64, 128)
-
-mask = np.ones((32, 64), dtype=bool)
-mask[:, -10:] = False
-
-Y = mha.forward(X, mask)
-
-grad_output = np.random.randn(*Y.shape)
-
-dX = mha.backward(grad_output)
-
-print("Input:", X.shape)
-print("Q:", mha.Q.shape)
-print("K:", mha.K.shape)
-print("V:", mha.V.shape)
-print("Attention:", mha.A.shape)
-print("Output:", Y.shape)
-print("dX:", dX.shape)
-
-
-            
