@@ -25,4 +25,37 @@ class Positional_encoding():
 
     def backward(self, grad_output):
         return grad_output
+
+class Rotation_encoding:
+    def __init__(self, max_len, dk):
+        self.max_len = max_len
+        self.dk = dk
+        positions = np.arange(max_len)
+        i = np.arange(0, dk, 2)
+        angles = positions[:, None] / (10000 ** (i / dk))
+        self.cos = np.cos(angles)
+        self.sin = np.sin(angles)
+
+    def forward(self, X):
+        B, H, L, D = X.shape
+        cos = self.cos[:L]
+        sin = self.sin[:L]
+        X_even = X[..., 0::2]
+        X_odd = X[..., 1::2]
+        Y = np.zeros_like(X)
+        Y[..., 0::2] = X_even * cos - X_odd * sin
+        Y[..., 1::2] = X_even * sin + X_odd * cos
+        return Y
+
+    def backward(self, grad_output):
+        B, H, L, D = grad_output.shape
+        cos = self.cos[:L]
+        sin = self.sin[:L]
+        grad_even = grad_output[..., 0::2]
+        grad_odd = grad_output[..., 1::2]
+        dX = np.zeros_like(grad_output)
+        dX[..., 0::2] = grad_even * cos + grad_odd * sin
+        dX[..., 1::2] = -grad_even * sin + grad_odd * cos
+
+        return dX
         

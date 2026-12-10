@@ -8,7 +8,7 @@ class Add_Norm:
         self.eps = eps
 
     def forward(self, X, Y):
-        R = X + Y
+        R = X + Y # сохранять исходную информацию о токенах и облегчает распространение градиентов при обучении
         mu = (1 / self.dmodel) * np.sum(R, axis=2, keepdims=True)
         sigma_2 = (1 / self.dmodel) * np.sum((R - mu)**2, axis=2, keepdims=True)
         R_ = (R-mu)/(np.sqrt(sigma_2 + self.eps))

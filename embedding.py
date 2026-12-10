@@ -11,6 +11,7 @@ class Embedding:
         self.vocab_size = vocab_size
         self.dmode = dmodel
         self.W, _ = glorot(vocab_size, dmodel)
+        self.W[0] = 0
 
     def forward(self, X):
         self.X = X
@@ -20,7 +21,9 @@ class Embedding:
     def backward(self, grad_output):
         self.dW = np.zeros_like(self.W)
         B, L = self.X.shape
+        #разбить на количество комментариев в батче
         for i in range(B):
+            # количество позиций токенов в комментарии          
             for j in range(L):
                 token_id = self.X[i, j]
                 grad = grad_output[i, j]
